@@ -80,6 +80,8 @@
   const chartContext = chartCanvas.getContext("2d");
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   const HISTORY_WINDOW_MS = 10 * 60 * 1000;
+  const HISTORY_STORAGE_KEY = "hy-sensor-history-v1";
+  const HISTORY_MAX_SAMPLES = 310;
   const historySamples = [];
 
   function readPreference(key, fallback) {
@@ -144,6 +146,42 @@
     status.classList.toggle("offline", offline);
   }
 
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historySamples));
+    } catch (_) {
+      // The graph remains available until this page closes if storage is full or disabled.
+    }
+  }
+
+  function loadHistory() {
+    let raw;
+    try {
+      raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    } catch (_) {
+      return;
+    }
+    if (!raw || raw.length > 40000) return;
+
+    try {
+      const savedSamples = JSON.parse(raw);
+      if (!Array.isArray(savedSamples)) return;
+      const now = Date.now();
+      const cutoff = now - HISTORY_WINDOW_MS;
+      const validSamples = savedSamples.filter((sample) =>
+        sample && Number.isFinite(sample.timestamp) &&
+        sample.timestamp >= cutoff && sample.timestamp <= now + 60000 &&
+        Number.isFinite(sample.temp) && sample.temp >= -50 && sample.temp <= 100 &&
+        Number.isFinite(sample.hum) && sample.hum >= 0 && sample.hum <= 100
+      );
+      validSamples.sort((first, second) => first.timestamp - second.timestamp);
+      historySamples.push(...validSamples.slice(-HISTORY_MAX_SAMPLES));
+      saveHistory();
+    } catch (_) {
+      // Ignore malformed browser storage and start a fresh chart.
+    }
+  }
+
   function recordReading(data, timestamp = Date.now()) {
     const temp = Number(data.temp);
     const hum = Number(data.hum);
@@ -151,11 +189,13 @@
 
     historySamples.push({ timestamp, temp, hum });
     trimHistory(timestamp);
+    saveHistory();
   }
 
   function trimHistory(now) {
     const cutoff = now - HISTORY_WINDOW_MS;
     while (historySamples.length && historySamples[0].timestamp < cutoff) historySamples.shift();
+    while (historySamples.length > HISTORY_MAX_SAMPLES) historySamples.shift();
   }
 
   function drawHistoryChart() {
@@ -318,6 +358,7 @@
 
   document.getElementById("refreshButton").addEventListener("click", refreshReadings);
   window.addEventListener("resize", drawHistoryChart);
+  loadHistory();
   applyLanguage();
   applyTheme();
   refreshReadings();

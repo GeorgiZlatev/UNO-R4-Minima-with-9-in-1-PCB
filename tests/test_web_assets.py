@@ -31,7 +31,10 @@ class WebAssetTests(unittest.TestCase):
         self.assertIn('<canvas id="historyChart"', page)
         self.assertIn('historyTitle: "Последните 10 минути"', app)
         self.assertIn("const HISTORY_WINDOW_MS = 10 * 60 * 1000", app)
+        self.assertIn('const HISTORY_STORAGE_KEY = "hy-sensor-history-v1"', app)
         self.assertIn("historySamples.push({ timestamp, temp, hum })", app)
+        self.assertIn("function loadHistory()", app)
+        self.assertIn("localStorage.setItem(HISTORY_STORAGE_KEY", app)
         self.assertIn("function drawHistoryChart()", app)
 
     def test_temperature_is_celsius_and_displayed_at_sensor_resolution(self) -> None:
