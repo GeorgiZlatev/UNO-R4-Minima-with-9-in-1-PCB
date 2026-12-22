@@ -4,6 +4,7 @@
 !.env.example
 arduino_secrets.h
 **/arduino_secrets.h
+**/web_assets.h
 
 # Arduino build output and editor state
 build/

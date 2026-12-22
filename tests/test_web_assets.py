@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from embed_web_assets import render_header  # noqa: E402
+
+
+class WebAssetTests(unittest.TestCase):
+    def test_page_links_separate_styles_and_script(self) -> None:
+        page = (ROOT / "main" / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="/styles.css"', page)
+        self.assertIn('src="/app.js"', page)
+
+    def test_language_and_theme_follow_device_preferences(self) -> None:
+        app = (ROOT / "main" / "web" / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "main" / "web" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("navigator.languages", app)
+        self.assertIn('window.matchMedia("(prefers-color-scheme: dark)")', app)
+        self.assertIn('readPreference("hy-language", "auto")', app)
+        self.assertIn('readPreference("hy-theme", "auto")', app)
+        self.assertIn(':root[data-theme="dark"]', css)
+
+    def test_generator_embeds_each_source_file(self) -> None:
+        generated = render_header(ROOT / "main" / "web")
+        self.assertIn("WEB_INDEX_HTML", generated)
+        self.assertIn("WEB_STYLES_CSS", generated)
+        self.assertIn("WEB_APP_JS", generated)
+        self.assertIn("Sensor dashboard", generated)
+
+
+if __name__ == "__main__":
+    unittest.main()

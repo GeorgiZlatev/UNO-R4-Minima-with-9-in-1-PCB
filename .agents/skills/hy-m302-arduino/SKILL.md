@@ -9,6 +9,8 @@ description: Use when editing, reviewing, building, or testing this HY-M302 9-in
 
 - `main/main.ino` is the current supported sketch for the Arduino UNO R4 WiFi.
 - The HY-M302 DHT11 data pin is D4. The built-in LED matrix shows the rounded temperature, and the web dashboard serves readings to the local Wi-Fi network.
+- The UI source lives separately in `main/web/index.html`, `main/web/styles.css`, and `main/web/app.js`. Generate the ignored `main/web_assets.h` with `python3 scripts/embed_web_assets.py` before compiling.
+- The UI follows the browser language and operating-system color scheme by default; explicit language and theme choices are stored in that browser.
 - Keep each example sketch in its own folder with a matching `.ino` filename.
 - `HY_M302_WiFi_Dashboard/` is an earlier experimental prototype; do not silently replace `main/` with it.
 
@@ -23,5 +25,6 @@ description: Use when editing, reviewing, building, or testing this HY-M302 9-in
 ## Validation
 
 - Run `python3 -m unittest discover -s tests -v` after changing scripts, credential handling, or security-sensitive request handling.
+- Run `python3 scripts/embed_web_assets.py` after changing web UI source files.
 - When Arduino CLI and the board core are installed, build with `arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi main`.
 - Do not upload to hardware unless the user asks to upload.

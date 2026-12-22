@@ -34,8 +34,10 @@ jobs:
           arduino-cli core install arduino:renesas_uno@1.6.0
           arduino-cli lib install "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.2.0" "IRremote@4.7.1"
 
-      - name: Generate build-only placeholder credentials
-        run: python3 scripts/secrets_to_header.py --env .env.example
+      - name: Prepare secrets and embed UI sources
+        run: |
+          python3 scripts/secrets_to_header.py --env .env.example
+          python3 scripts/embed_web_assets.py
 
       - name: Compile all sketches for UNO R4 WiFi
         run: |

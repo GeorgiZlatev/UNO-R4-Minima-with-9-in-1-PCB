@@ -21,6 +21,7 @@ class FirmwareSecurityTests(unittest.TestCase):
     def test_git_ignores_local_credentials_and_generated_header(self) -> None:
         self.assertIn(".env", self.gitignore)
         self.assertIn("arduino_secrets.h", self.gitignore)
+        self.assertIn("web_assets.h", self.gitignore)
         self.assertIn("!.env.example", self.gitignore)
 
     def test_http_request_line_is_bounded_and_only_get_routes_are_served(self) -> None:
@@ -29,6 +30,8 @@ class FirmwareSecurityTests(unittest.TestCase):
         self.assertIn("client.setTimeout(500)", self.firmware)
         self.assertIn('strcmp(method, "GET") != 0', self.firmware)
         self.assertIn('"404 Not Found"', self.firmware)
+        self.assertIn('strcmp(path, "/styles.css") == 0', self.firmware)
+        self.assertIn('strcmp(path, "/app.js") == 0', self.firmware)
         self.assertNotIn("readStringUntil", self.firmware)
 
 

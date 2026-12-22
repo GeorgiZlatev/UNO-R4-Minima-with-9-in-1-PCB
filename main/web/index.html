@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7fb">
+  <title>HY-M302 | Sensor dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="heading">
+        <div class="brand">HY-M302 <span>·</span> 9-in-1</div>
+        <h1 data-i18n="title">Сензорно табло</h1>
+        <p class="subtitle" data-i18n="subtitle">Температура и влажност в реално време</p>
+      </div>
+      <div class="toolbar" aria-label="Interface settings">
+        <label class="setting">
+          <span data-i18n="languageLabel">Език</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="auto" data-i18n="autoOption">Автоматично</option>
+            <option value="bg">Български</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="setting">
+          <span data-i18n="themeLabel">Тема</span>
+          <select id="themeSelect" aria-label="Theme">
+            <option value="auto" data-i18n="autoOption">Автоматично</option>
+            <option value="light" data-i18n="lightOption">Светла</option>
+            <option value="dark" data-i18n="darkOption">Тъмна</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section class="status" id="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText" data-i18n="statusLoading">Свързване…</span>
+    </section>
+
+    <section class="readings" aria-label="Sensor readings">
+      <article class="card temperature-card">
+        <div class="card-heading">
+          <span class="card-label" data-i18n="temperatureLabel">Температура на въздуха</span>
+          <span class="icon" aria-hidden="true">🌡️</span>
+        </div>
+        <p class="reading"><span id="temp">--</span><span class="unit">°C</span></p>
+        <p class="hint" data-i18n="temperatureHint">DHT11 · обновяване през 2 секунди</p>
+      </article>
+
+      <article class="card humidity-card">
+        <div class="card-heading">
+          <span class="card-label" data-i18n="humidityLabel">Относителна влажност</span>
+          <span class="icon" aria-hidden="true">💧</span>
+        </div>
+        <p class="reading"><span id="hum">--</span><span class="unit">%</span></p>
+        <p class="hint" data-i18n="humidityHint">DHT11 · сензор на D4</p>
+      </article>
+    </section>
+
+    <footer class="footer card">
+      <div>
+        <p class="footer-label" data-i18n="lastUpdatedLabel">Последно обновяване</p>
+        <p class="updated" id="updated" data-i18n="waiting">Изчакване</p>
+        <p class="network-hint" data-i18n="networkHint">Отвори адреса на платката от устройство в същата Wi-Fi мрежа.</p>
+      </div>
+      <button class="refresh" id="refreshButton" type="button" data-i18n="refresh">Обнови сега</button>
+    </footer>
+    <noscript><p class="noscript">Това табло изисква JavaScript. This dashboard requires JavaScript.</p></noscript>
+  </main>
+</body>
+</html>
