@@ -16,7 +16,7 @@
       statusCheckSensor: "Провери DHT11",
       statusNoConnection: "Няма връзка",
       temperatureLabel: "Температура на въздуха",
-      temperatureHint: "DHT11 · обновяване през 2 секунди",
+      temperatureHint: "DHT11 · стъпка 1 °C · точност ±2 °C",
       humidityLabel: "Относителна влажност",
       humidityHint: "DHT11 · сензор на D4",
       lastUpdatedLabel: "Последно обновяване",
@@ -48,7 +48,7 @@
       statusCheckSensor: "Check DHT11",
       statusNoConnection: "Connection lost",
       temperatureLabel: "Air temperature",
-      temperatureHint: "DHT11 · refreshes every 2 seconds",
+      temperatureHint: "DHT11 · 1 °C resolution · ±2 °C accuracy",
       humidityLabel: "Relative humidity",
       humidityHint: "DHT11 · sensor on D4",
       lastUpdatedLabel: "Last updated",
@@ -201,15 +201,14 @@
     const tempValues = visibleSamples.map((sample) => sample.temp);
     const rawMin = tempValues.length ? Math.min(...tempValues) : 18;
     const rawMax = tempValues.length ? Math.max(...tempValues) : 28;
-    const span = Math.max(rawMax - rawMin, 2);
-    const padding = Math.max(span * 0.15, 0.5);
-    const tempMin = Math.floor((rawMin - padding) * 2) / 2;
-    const tempMax = Math.ceil((rawMax + padding) * 2) / 2;
+    const tempMin = Math.floor(rawMin) - 1;
+    let tempMax = Math.ceil(rawMax) + 1;
+    if (tempMax - tempMin < 4) tempMax = tempMin + 4;
 
     for (let tick = 0; tick <= 4; tick += 1) {
       const ratio = tick / 4;
       const y = top + ratio * plotHeight;
-      const tempLabel = (tempMax - ratio * (tempMax - tempMin)).toFixed(1);
+      const tempLabel = String(Math.round(tempMax - ratio * (tempMax - tempMin)));
       const humidityLabel = String(100 - tick * 25);
       chartContext.beginPath();
       chartContext.moveTo(left, Math.round(y) + 0.5);
@@ -281,7 +280,7 @@
       const temp = data.temp === null ? NaN : Number(data.temp);
       const hum = data.hum === null ? NaN : Number(data.hum);
       const sensorFailed = !Number.isFinite(temp) || !Number.isFinite(hum);
-      temperature.textContent = Number.isFinite(temp) ? temp.toFixed(1) : "--";
+      temperature.textContent = Number.isFinite(temp) ? temp.toFixed(0) : "--";
       humidity.textContent = Number.isFinite(hum) ? hum.toFixed(1) : "--";
       updated.textContent = new Intl.DateTimeFormat(currentLanguage, { timeStyle: "medium" }).format(new Date());
       setStatus(sensorFailed ? "statusCheckSensor" : "statusOnline", sensorFailed);

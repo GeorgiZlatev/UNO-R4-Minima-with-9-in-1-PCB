@@ -1,5 +1,6 @@
 #include <WiFiS3.h>
 #include <DHT.h>
+#include <math.h>
 #include "Arduino_LED_Matrix.h"
 #include "arduino_secrets.h"
 #include "web_assets.h"
@@ -8,6 +9,8 @@
 constexpr uint8_t DHT_PIN = 4;
 constexpr uint8_t DHT_TYPE = DHT11;
 constexpr unsigned long SENSOR_INTERVAL_MS = 2000;
+// Change only after comparing with a trusted thermometer at the same location.
+constexpr float TEMPERATURE_CALIBRATION_OFFSET_C = 0.0f;
 
 const char WIFI_SSID[] = WIFI_SECRET_SSID;
 const char WIFI_PASSWORD[] = WIFI_SECRET_PASSWORD;
@@ -69,7 +72,8 @@ void showSensorError() {
 void updateSensor() {
   if (millis() - lastSensorRead < SENSOR_INTERVAL_MS) return;
   lastSensorRead = millis();
-  temperatureC = dht.readTemperature();
+  const float rawTemperatureC = dht.readTemperature(false);
+  temperatureC = isnan(rawTemperatureC) ? NAN : rawTemperatureC + TEMPERATURE_CALIBRATION_OFFSET_C;
   humidity = dht.readHumidity();
 
   if (isnan(temperatureC) || isnan(humidity)) {
@@ -78,12 +82,12 @@ void updateSensor() {
     return;
   }
 
-  int roundedTemperature = (int)(temperatureC + 0.5f);
+  int roundedTemperature = (int)lroundf(temperatureC);
   roundedTemperature = constrain(roundedTemperature, 0, 99);
   showTemperature((uint8_t)roundedTemperature);
 
   Serial.print("Temperature: ");
-  Serial.print(temperatureC, 1);
+  Serial.print(temperatureC, 0);
   Serial.print(" C | Humidity: ");
   Serial.print(humidity, 1);
   Serial.println(" %");
@@ -113,7 +117,7 @@ void sendSensorJson(WiFiClient &client) {
   sendHttpHeader(client, "200 OK", "application/json; charset=utf-8");
   client.print(F("{\"temp\":"));
   if (isnan(temperatureC)) client.print(F("null"));
-  else client.print(temperatureC, 1);
+  else client.print(temperatureC, 0);
   client.print(F(",\"hum\":"));
   if (isnan(humidity)) client.print(F("null"));
   else client.print(humidity, 1);

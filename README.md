@@ -50,7 +50,7 @@ py -3 scripts/embed_web_assets.py
 
 Open Serial Monitor at **115200 baud**. After the board joins Wi-Fi, the monitor prints its local IP address, for example `http://192.168.x.x`. Open that address from a phone or computer connected to the same trusted network. The dashboard refreshes every two seconds; `/api/sensors` returns the current readings. Its JavaScript canvas chart keeps a rolling 10-minute view of temperature and humidity in browser memory while the page stays open. The chart starts collecting when opened and its history resets if the page is reloaded. It has no external JavaScript or CDN dependency. The UI initially follows the browser's preferred language and operating-system color scheme. Choose **Automatic** to keep following the device; fixed selections are saved in that browser.
 
-The LED matrix displays the rounded temperature from 00 to 99. A sensor read failure is shown on the matrix and in the dashboard.
+The DHT11 has 1 °C resolution and a specified temperature accuracy of ±2 °C. The firmware requests Celsius explicitly and displays whole degrees. `TEMPERATURE_CALIBRATION_OFFSET_C` is 0 °C by default; only change it after comparing the sensor with a trusted thermometer at the same location. Calculate the offset as `reference temperature - sensor temperature`. The LED matrix displays the rounded temperature from 00 to 99. A sensor read failure is shown on the matrix and in the dashboard.
 
 ## Build and checks
 
