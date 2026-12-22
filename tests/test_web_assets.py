@@ -37,7 +37,7 @@ class WebAssetTests(unittest.TestCase):
     def test_temperature_is_celsius_and_displayed_at_sensor_resolution(self) -> None:
         firmware = (ROOT / "main" / "main.ino").read_text(encoding="utf-8")
         app = (ROOT / "main" / "web" / "app.js").read_text(encoding="utf-8")
-        self.assertIn("TEMPERATURE_CALIBRATION_OFFSET_C = 0.0f", firmware)
+        self.assertIn("TEMPERATURE_CALIBRATION_OFFSET_C = -5.0f", firmware)
         self.assertIn("dht.readTemperature(false)", firmware)
         self.assertIn("client.print(temperatureC, 1)", firmware)
         self.assertIn("temp.toFixed(1)", app)

@@ -9,8 +9,8 @@
 constexpr uint8_t DHT_PIN = 4;
 constexpr uint8_t DHT_TYPE = DHT11;
 constexpr unsigned long SENSOR_INTERVAL_MS = 2000;
-// Change only after comparing with a trusted thermometer at the same location.
-constexpr float TEMPERATURE_CALIBRATION_OFFSET_C = 0.0f;
+// Comparison: DHT11 29 C, reference thermometer 24 C.
+constexpr float TEMPERATURE_CALIBRATION_OFFSET_C = -5.0f;
 
 const char WIFI_SSID[] = WIFI_SECRET_SSID;
 const char WIFI_PASSWORD[] = WIFI_SECRET_PASSWORD;
