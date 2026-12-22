@@ -1,0 +1,27 @@
+# Local Wi-Fi credentials and generated Arduino header
+.env
+.env.*
+!.env.example
+arduino_secrets.h
+**/arduino_secrets.h
+
+# Arduino build output and editor state
+build/
+**/build/
+*.hex
+*.bin
+*.elf
+*.eep
+*.map
+*.o
+*.d
+*.ino.cpp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/

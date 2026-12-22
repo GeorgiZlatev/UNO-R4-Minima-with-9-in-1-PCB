@@ -1,0 +1,50 @@
+name: Verify Arduino project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
+        with:
+          version: "1.5.1"
+
+      - name: Run host-side tests and secret checks
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/check_local_secrets.py
+
+      - name: Install UNO R4 core and sketch libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:renesas_uno@1.6.0
+          arduino-cli lib install "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.2.0" "IRremote@4.7.1"
+
+      - name: Generate build-only placeholder credentials
+        run: python3 scripts/secrets_to_header.py --env .env.example
+
+      - name: Compile all sketches for UNO R4 WiFi
+        run: |
+          for sketch in \
+            main \
+            MatrixCounter_0_to_9 \
+            HY_M302_Temperature_Matrix \
+            HY_M302_Sensor_Serial_Test \
+            HY_M302_WiFi_Dashboard
+          do
+            arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi "$sketch"
+          done
