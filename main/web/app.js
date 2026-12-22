@@ -25,7 +25,14 @@
       refresh: "Обнови сега",
       languageAria: "Език на интерфейса",
       themeAria: "Цветова тема",
-      readingsAria: "Показания на сензорите"
+      readingsAria: "Показания на сензорите",
+      historyTitle: "Последните 10 минути",
+      historyHint: "Историята се събира, докато таблото е отворено.",
+      temperatureSeries: "Температура",
+      humiditySeries: "Влажност",
+      chartCollecting: "Събирам показания…",
+      chartAria: "Графика за температурата и влажността през последните 10 минути",
+      chartLegendAria: "Легенда на графиката"
     },
     en: {
       title: "Sensor dashboard",
@@ -50,7 +57,14 @@
       refresh: "Refresh now",
       languageAria: "Interface language",
       themeAria: "Color theme",
-      readingsAria: "Sensor readings"
+      readingsAria: "Sensor readings",
+      historyTitle: "Last 10 minutes",
+      historyHint: "History is collected while the dashboard is open.",
+      temperatureSeries: "Temperature",
+      humiditySeries: "Humidity",
+      chartCollecting: "Collecting readings…",
+      chartAria: "Temperature and humidity chart for the last 10 minutes",
+      chartLegendAria: "Chart legend"
     }
   };
 
@@ -61,7 +75,12 @@
   const temperature = document.getElementById("temp");
   const humidity = document.getElementById("hum");
   const updated = document.getElementById("updated");
+  const chartCanvas = document.getElementById("historyChart");
+  const chartEmpty = document.getElementById("chartEmpty");
+  const chartContext = chartCanvas.getContext("2d");
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const HISTORY_WINDOW_MS = 10 * 60 * 1000;
+  const historySamples = [];
 
   function readPreference(key, fallback) {
     try {
@@ -100,7 +119,10 @@
     themeSelect.setAttribute("aria-label", messages.themeAria);
     document.querySelector(".toolbar").setAttribute("aria-label", messages.settingsAria);
     document.querySelector(".readings").setAttribute("aria-label", messages.readingsAria);
+    document.querySelector(".chart-legend").setAttribute("aria-label", messages.chartLegendAria);
+    chartCanvas.setAttribute("aria-label", messages.chartAria);
     document.title = `HY-M302 | ${messages.title}`;
+    drawHistoryChart();
   }
 
   function applyLanguage() {
@@ -114,6 +136,7 @@
     document.documentElement.dataset.theme = theme;
     themeSelect.value = themePreference;
     document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#08131f" : "#f3f7fb";
+    drawHistoryChart();
   }
 
   function setStatus(key, offline = false) {
@@ -121,18 +144,152 @@
     status.classList.toggle("offline", offline);
   }
 
+  function recordReading(data, timestamp = Date.now()) {
+    const temp = Number(data.temp);
+    const hum = Number(data.hum);
+    if (data.temp === null || data.hum === null || !Number.isFinite(temp) || !Number.isFinite(hum)) return;
+
+    historySamples.push({ timestamp, temp, hum });
+    trimHistory(timestamp);
+  }
+
+  function trimHistory(now) {
+    const cutoff = now - HISTORY_WINDOW_MS;
+    while (historySamples.length && historySamples[0].timestamp < cutoff) historySamples.shift();
+  }
+
+  function drawHistoryChart() {
+    if (!chartContext) return;
+    const bounds = chartCanvas.getBoundingClientRect();
+    if (bounds.width <= 0) return;
+
+    const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+    const width = bounds.width;
+    const height = bounds.height;
+    const pixelWidth = Math.round(width * pixelRatio);
+    const pixelHeight = Math.round(height * pixelRatio);
+    if (chartCanvas.width !== pixelWidth || chartCanvas.height !== pixelHeight) {
+      chartCanvas.width = pixelWidth;
+      chartCanvas.height = pixelHeight;
+    }
+    chartContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    chartContext.clearRect(0, 0, width, height);
+
+    const now = Date.now();
+    trimHistory(now);
+    const visibleSamples = historySamples.filter((sample) => sample.timestamp >= now - HISTORY_WINDOW_MS);
+    chartEmpty.hidden = visibleSamples.length >= 2;
+
+    const styles = getComputedStyle(document.documentElement);
+    const muted = styles.getPropertyValue("--muted").trim();
+    const grid = styles.getPropertyValue("--chart-grid").trim();
+    const tempColor = styles.getPropertyValue("--chart-temperature").trim();
+    const humidityColor = styles.getPropertyValue("--chart-humidity").trim();
+    const left = width < 360 ? 38 : 46;
+    const right = width < 360 ? 36 : 43;
+    const top = 12;
+    const bottom = 32;
+    const plotWidth = Math.max(1, width - left - right);
+    const plotHeight = Math.max(1, height - top - bottom);
+
+    chartContext.font = "11px system-ui, sans-serif";
+    chartContext.fillStyle = muted;
+    chartContext.strokeStyle = grid;
+    chartContext.lineWidth = 1;
+    chartContext.textBaseline = "middle";
+
+    const tempValues = visibleSamples.map((sample) => sample.temp);
+    const rawMin = tempValues.length ? Math.min(...tempValues) : 18;
+    const rawMax = tempValues.length ? Math.max(...tempValues) : 28;
+    const span = Math.max(rawMax - rawMin, 2);
+    const padding = Math.max(span * 0.15, 0.5);
+    const tempMin = Math.floor((rawMin - padding) * 2) / 2;
+    const tempMax = Math.ceil((rawMax + padding) * 2) / 2;
+
+    for (let tick = 0; tick <= 4; tick += 1) {
+      const ratio = tick / 4;
+      const y = top + ratio * plotHeight;
+      const tempLabel = (tempMax - ratio * (tempMax - tempMin)).toFixed(1);
+      const humidityLabel = String(100 - tick * 25);
+      chartContext.beginPath();
+      chartContext.moveTo(left, Math.round(y) + 0.5);
+      chartContext.lineTo(left + plotWidth, Math.round(y) + 0.5);
+      chartContext.stroke();
+      chartContext.textAlign = "right";
+      chartContext.fillText(tempLabel, left - 7, y);
+      chartContext.textAlign = "left";
+      chartContext.fillText(humidityLabel, left + plotWidth + 7, y);
+    }
+
+    const tickCount = Math.max(3, Math.min(6, Math.floor(plotWidth / 68) + 1));
+    const timeFormat = new Intl.DateTimeFormat(currentLanguage, { hour: "2-digit", minute: "2-digit" });
+    chartContext.textBaseline = "top";
+    chartContext.textAlign = "center";
+    for (let tick = 0; tick < tickCount; tick += 1) {
+      const ratio = tick / (tickCount - 1);
+      const timestamp = now - HISTORY_WINDOW_MS + ratio * HISTORY_WINDOW_MS;
+      chartContext.fillText(timeFormat.format(new Date(timestamp)), left + ratio * plotWidth, top + plotHeight + 9);
+    }
+
+    function drawSeries(valueKey, color, minimum, maximum) {
+      if (!visibleSamples.length) return;
+      chartContext.strokeStyle = color;
+      chartContext.fillStyle = color;
+      chartContext.lineWidth = 2.5;
+      chartContext.lineJoin = "round";
+      chartContext.lineCap = "round";
+      let segment = [];
+      let lastTimestamp = null;
+
+      function finishSegment() {
+        if (segment.length === 1) {
+          chartContext.beginPath();
+          chartContext.arc(segment[0].x, segment[0].y, 3, 0, Math.PI * 2);
+          chartContext.fill();
+        } else if (segment.length > 1) {
+          chartContext.beginPath();
+          chartContext.moveTo(segment[0].x, segment[0].y);
+          segment.slice(1).forEach((point) => chartContext.lineTo(point.x, point.y));
+          chartContext.stroke();
+        }
+        segment = [];
+      }
+
+      visibleSamples.forEach((sample) => {
+        const point = {
+          x: left + ((sample.timestamp - (now - HISTORY_WINDOW_MS)) / HISTORY_WINDOW_MS) * plotWidth,
+          y: top + (1 - (sample[valueKey] - minimum) / (maximum - minimum)) * plotHeight
+        };
+        if (segment.length && sample.timestamp - lastTimestamp > 6000) {
+          finishSegment();
+        }
+        segment.push(point);
+        lastTimestamp = sample.timestamp;
+      });
+      finishSegment();
+    }
+
+    drawSeries("temp", tempColor, tempMin, tempMax);
+    drawSeries("hum", humidityColor, 0, 100);
+  }
+
   async function refreshReadings() {
     try {
       const response = await fetch("/api/sensors", { cache: "no-store" });
       if (!response.ok) throw new Error("Sensor endpoint unavailable");
       const data = await response.json();
-      const sensorFailed = data.temp === null || data.hum === null;
-      temperature.textContent = data.temp === null ? "--" : Number(data.temp).toFixed(1);
-      humidity.textContent = data.hum === null ? "--" : Number(data.hum).toFixed(1);
+      const temp = data.temp === null ? NaN : Number(data.temp);
+      const hum = data.hum === null ? NaN : Number(data.hum);
+      const sensorFailed = !Number.isFinite(temp) || !Number.isFinite(hum);
+      temperature.textContent = Number.isFinite(temp) ? temp.toFixed(1) : "--";
+      humidity.textContent = Number.isFinite(hum) ? hum.toFixed(1) : "--";
       updated.textContent = new Intl.DateTimeFormat(currentLanguage, { timeStyle: "medium" }).format(new Date());
       setStatus(sensorFailed ? "statusCheckSensor" : "statusOnline", sensorFailed);
+      if (!sensorFailed) recordReading(data);
+      drawHistoryChart();
     } catch (_) {
       setStatus("statusNoConnection", true);
+      drawHistoryChart();
     }
   }
 
@@ -161,6 +318,7 @@
   });
 
   document.getElementById("refreshButton").addEventListener("click", refreshReadings);
+  window.addEventListener("resize", drawHistoryChart);
   applyLanguage();
   applyTheme();
   refreshReadings();

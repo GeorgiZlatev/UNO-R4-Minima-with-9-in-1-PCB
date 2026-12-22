@@ -61,6 +61,23 @@
       </article>
     </section>
 
+    <section class="history card" aria-labelledby="historyTitle">
+      <div class="history-heading">
+        <div>
+          <h2 id="historyTitle" data-i18n="historyTitle">Последните 10 минути</h2>
+          <p class="hint" data-i18n="historyHint">Историята се събира, докато таблото е отворено.</p>
+        </div>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span class="legend-item"><span class="legend-swatch temperature-swatch" aria-hidden="true"></span><span data-i18n="temperatureSeries">Температура</span> · °C</span>
+          <span class="legend-item"><span class="legend-swatch humidity-swatch" aria-hidden="true"></span><span data-i18n="humiditySeries">Влажност</span> · %</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="historyChart" height="260" role="img" aria-label="Графика за температурата и влажността през последните 10 минути"></canvas>
+        <p class="chart-empty" id="chartEmpty" data-i18n="chartCollecting">Събирам показания…</p>
+      </div>
+    </section>
+
     <footer class="footer card">
       <div>
         <p class="footer-label" data-i18n="lastUpdatedLabel">Последно обновяване</p>

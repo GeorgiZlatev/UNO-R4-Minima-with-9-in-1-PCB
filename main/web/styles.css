@@ -10,6 +10,9 @@
   --accent: #087f78;
   --accent-soft: #e0f4f1;
   --warning: #c07819;
+  --chart-temperature: #2878c8;
+  --chart-humidity: #078b78;
+  --chart-grid: #dce5ed;
   --shadow: 0 18px 48px rgb(29 53 72 / 8%);
 }
 
@@ -25,6 +28,9 @@
   --accent: #59d4c1;
   --accent-soft: #173a3d;
   --warning: #ffc36b;
+  --chart-temperature: #77baff;
+  --chart-humidity: #51d8bd;
+  --chart-grid: #294156;
   --shadow: 0 18px 48px rgb(0 0 0 / 22%);
 }
 
@@ -62,6 +68,18 @@ select:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srg
 .reading { display: flex; align-items: baseline; gap: 9px; margin: 25px 0 10px; font-size: clamp(52px, 10vw, 76px); font-weight: 760; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
 .unit { color: var(--muted); font-size: 21px; font-weight: 500; letter-spacing: 0; }
 .hint { margin: 0; color: var(--muted); font-size: 13px; }
+.history { margin-top: 16px; padding: clamp(18px, 3vw, 26px); }
+.history-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.history h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.02em; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px 16px; color: var(--muted); font-size: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend-swatch { width: 9px; height: 9px; border-radius: 50%; }
+.temperature-swatch { background: var(--chart-temperature); }
+.humidity-swatch { background: var(--chart-humidity); }
+.chart-wrap { position: relative; margin-top: 16px; }
+#historyChart { display: block; width: 100%; height: 260px; }
+.chart-empty { position: absolute; inset: 40% 0 auto; margin: 0; color: var(--muted); font-size: 13px; text-align: center; pointer-events: none; }
+.chart-empty[hidden] { display: none; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 17px 20px; background: var(--panel-soft); }
 .footer p { margin: 0; }
 .footer-label { color: var(--muted); font-size: 12px; }
@@ -80,6 +98,9 @@ select:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srg
   .readings { grid-template-columns: 1fr; }
   .readings .card { min-height: 190px; }
   .reading { margin-top: 19px; }
+  .history-heading { flex-direction: column; }
+  .chart-legend { justify-content: flex-start; }
+  #historyChart { height: 230px; }
 }
 
 @media (max-width: 400px) {

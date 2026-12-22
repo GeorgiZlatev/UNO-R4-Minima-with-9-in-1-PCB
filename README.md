@@ -48,7 +48,7 @@ py -3 scripts/embed_web_assets.py
 
 ## Run the dashboard
 
-Open Serial Monitor at **115200 baud**. After the board joins Wi-Fi, the monitor prints its local IP address, for example `http://192.168.x.x`. Open that address from a phone or computer connected to the same trusted network. The dashboard refreshes every two seconds; `/api/sensors` returns the current readings. The UI initially follows the browser's preferred language and operating-system color scheme. Choose **Automatic** to keep following the device; fixed selections are saved in that browser.
+Open Serial Monitor at **115200 baud**. After the board joins Wi-Fi, the monitor prints its local IP address, for example `http://192.168.x.x`. Open that address from a phone or computer connected to the same trusted network. The dashboard refreshes every two seconds; `/api/sensors` returns the current readings. Its JavaScript canvas chart keeps a rolling 10-minute view of temperature and humidity in browser memory while the page stays open. The chart starts collecting when opened and its history resets if the page is reloaded. It has no external JavaScript or CDN dependency. The UI initially follows the browser's preferred language and operating-system color scheme. Choose **Automatic** to keep following the device; fixed selections are saved in that browser.
 
 The LED matrix displays the rounded temperature from 00 to 99. A sensor read failure is shown on the matrix and in the dashboard.
 

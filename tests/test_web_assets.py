@@ -25,6 +25,15 @@ class WebAssetTests(unittest.TestCase):
         self.assertIn('readPreference("hy-theme", "auto")', app)
         self.assertIn(':root[data-theme="dark"]', css)
 
+    def test_dashboard_has_rolling_ten_minute_canvas_chart(self) -> None:
+        page = (ROOT / "main" / "web" / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "main" / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('<canvas id="historyChart"', page)
+        self.assertIn('historyTitle: "Последните 10 минути"', app)
+        self.assertIn("const HISTORY_WINDOW_MS = 10 * 60 * 1000", app)
+        self.assertIn("historySamples.push({ timestamp, temp, hum })", app)
+        self.assertIn("function drawHistoryChart()", app)
+
     def test_generator_embeds_each_source_file(self) -> None:
         generated = render_header(ROOT / "main" / "web")
         self.assertIn("WEB_INDEX_HTML", generated)
