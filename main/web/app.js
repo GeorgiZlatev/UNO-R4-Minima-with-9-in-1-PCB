@@ -201,14 +201,14 @@
     const tempValues = visibleSamples.map((sample) => sample.temp);
     const rawMin = tempValues.length ? Math.min(...tempValues) : 18;
     const rawMax = tempValues.length ? Math.max(...tempValues) : 28;
-    const tempMin = Math.floor(rawMin) - 1;
-    let tempMax = Math.ceil(rawMax) + 1;
-    if (tempMax - tempMin < 4) tempMax = tempMin + 4;
+    const tempMin = Math.floor((rawMin - 1) * 2) / 2;
+    let tempMax = Math.ceil((rawMax + 1) * 2) / 2;
+    if (tempMax - tempMin < 2) tempMax = tempMin + 2;
 
     for (let tick = 0; tick <= 4; tick += 1) {
       const ratio = tick / 4;
       const y = top + ratio * plotHeight;
-      const tempLabel = String(Math.round(tempMax - ratio * (tempMax - tempMin)));
+      const tempLabel = (tempMax - ratio * (tempMax - tempMin)).toFixed(1);
       const humidityLabel = String(100 - tick * 25);
       chartContext.beginPath();
       chartContext.moveTo(left, Math.round(y) + 0.5);
@@ -280,7 +280,7 @@
       const temp = data.temp === null ? NaN : Number(data.temp);
       const hum = data.hum === null ? NaN : Number(data.hum);
       const sensorFailed = !Number.isFinite(temp) || !Number.isFinite(hum);
-      temperature.textContent = Number.isFinite(temp) ? temp.toFixed(0) : "--";
+      temperature.textContent = Number.isFinite(temp) ? temp.toFixed(1) : "--";
       humidity.textContent = Number.isFinite(hum) ? hum.toFixed(1) : "--";
       updated.textContent = new Intl.DateTimeFormat(currentLanguage, { timeStyle: "medium" }).format(new Date());
       setStatus(sensorFailed ? "statusCheckSensor" : "statusOnline", sensorFailed);

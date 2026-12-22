@@ -39,8 +39,8 @@ class WebAssetTests(unittest.TestCase):
         app = (ROOT / "main" / "web" / "app.js").read_text(encoding="utf-8")
         self.assertIn("TEMPERATURE_CALIBRATION_OFFSET_C = 0.0f", firmware)
         self.assertIn("dht.readTemperature(false)", firmware)
-        self.assertIn("client.print(temperatureC, 0)", firmware)
-        self.assertIn("temp.toFixed(0)", app)
+        self.assertIn("client.print(temperatureC, 1)", firmware)
+        self.assertIn("temp.toFixed(1)", app)
 
     def test_generator_embeds_each_source_file(self) -> None:
         generated = render_header(ROOT / "main" / "web")

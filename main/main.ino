@@ -87,7 +87,7 @@ void updateSensor() {
   showTemperature((uint8_t)roundedTemperature);
 
   Serial.print("Temperature: ");
-  Serial.print(temperatureC, 0);
+  Serial.print(temperatureC, 1);
   Serial.print(" C | Humidity: ");
   Serial.print(humidity, 1);
   Serial.println(" %");
@@ -117,7 +117,7 @@ void sendSensorJson(WiFiClient &client) {
   sendHttpHeader(client, "200 OK", "application/json; charset=utf-8");
   client.print(F("{\"temp\":"));
   if (isnan(temperatureC)) client.print(F("null"));
-  else client.print(temperatureC, 0);
+  else client.print(temperatureC, 1);
   client.print(F(",\"hum\":"));
   if (isnan(humidity)) client.print(F("null"));
   else client.print(humidity, 1);
